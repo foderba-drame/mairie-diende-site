@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/config/config.php'; $pageTitle='Services et démarches';
+$items=$pdo->query("SELECT * FROM services WHERE status='published' ORDER BY sort_order,id")->fetchAll();
+require __DIR__.'/includes/header.php'; ?>
+<section class="page-hero"><div class="container"><div class="eyebrow">Vos formalités</div><h1>Services municipaux et démarches</h1><p class="mb-0">Préparez vos démarches grâce aux informations publiées par la mairie.</p></div></section>
+<section class="section"><div class="container"><div class="row g-4"><?php foreach($items as $s): ?><div class="col-lg-6"><div class="content-card"><div class="d-flex gap-3"><div class="feature-icon flex-shrink-0"><i class="bi bi-file-earmark-text"></i></div><div><h5><?= e($s['title']) ?></h5><p><?= nl2br(e($s['description'])) ?></p><?php if($s['requirements']): ?><h6 class="fw-bold">Pièces à fournir</h6><p><?= nl2br(e($s['requirements'])) ?></p><?php endif; ?><div class="small text-secondary"><strong>Horaires :</strong> <?= e($s['hours'] ?: 'À confirmer auprès du service') ?><br><strong>Contact :</strong> <?= e($s['contact'] ?: setting($pdo,'phone','Mairie')) ?></div></div></div></div></div><?php endforeach; ?><?php if(!$items): ?><div class="col-12"><div class="empty-state">Les informations sur les services seront publiées prochainement. Veuillez contacter directement la mairie.</div></div><?php endif; ?></div></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>

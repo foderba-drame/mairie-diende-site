@@ -1,0 +1,9 @@
+<?php
+require_once dirname(__DIR__).'/config/config.php';
+if(admin_user()) redirect('admin/index.php');
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();$username=trim($_POST['username']??'');$password=$_POST['password']??'';
+$q=$pdo->prepare('SELECT id,name,username,password_hash,role FROM admins WHERE username=? AND active=1 LIMIT 1');$q->execute([$username]);$u=$q->fetch();
+if($u&&password_verify($password,$u['password_hash'])){session_regenerate_id(true);unset($u['password_hash']);$_SESSION['admin']=$u;redirect('admin/index.php');}
+$error='Identifiant ou mot de passe incorrect.';}
+?><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion administration</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="<?= e(url('assets/css/admin.css')) ?>" rel="stylesheet"></head><body class="d-flex align-items-center justify-content-center min-vh-100"><div class="admin-card" style="width:min(430px,92vw)"><div class="text-center mb-4"><div class="fs-1 text-primary"><i class="bi bi-bank2"></i></div><h3 class="fw-bold">Administration</h3><p class="text-secondary">Site officiel de la mairie</p></div><?php if($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?><form method="post"><input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>"><label class="form-label">Identifiant</label><input class="form-control mb-3" name="username" required autofocus><label class="form-label">Mot de passe</label><input class="form-control mb-4" type="password" name="password" required><button class="btn btn-primary w-100 py-2">Se connecter</button></form><a class="d-block text-center mt-3 small" href="<?= e(url()) ?>">Retour au site</a></div></body></html>

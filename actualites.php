@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/config/config.php'; $pageTitle='Actualités';
+$items=$pdo->query("SELECT * FROM content WHERE type IN ('news','decisions') AND status='published' ORDER BY published_at DESC,id DESC")->fetchAll();
+require __DIR__.'/includes/header.php'; ?>
+<section class="page-hero"><div class="container"><div class="eyebrow">Restez informés</div><h1>Actualités et décisions</h1><p class="mb-0">Les informations officielles de la vie communale.</p></div></section>
+<section class="section"><div class="container"><div class="row g-4"><?php foreach($items as $item): ?><div class="col-md-6 col-lg-4"><article class="content-card"><?php if($item['image']): ?><img class="news-image" src="<?= e(url('uploads/'.$item['image'])) ?>" alt=""><?php endif; ?><div class="meta mb-2"><?= e($item['type']==='decisions'?'Décision du conseil':'Actualité') ?> · <?= e(date('d/m/Y',strtotime($item['published_at'] ?: $item['created_at']))) ?></div><h5><?= e($item['title']) ?></h5><p class="text-secondary"><?= e(excerpt($item['summary'] ?: $item['body'])) ?></p><a class="text-link" href="<?= e(url('article.php?id='.(int)$item['id'])) ?>">Lire la suite</a></article></div><?php endforeach; ?><?php if(!$items): ?><div class="col-12"><div class="empty-state">Aucune publication pour le moment.</div></div><?php endif; ?></div></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>

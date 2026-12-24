@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/config/config.php'; $pageTitle='Projets et réalisations';
+$items=$pdo->query("SELECT * FROM content WHERE type='projects' AND status='published' ORDER BY id DESC")->fetchAll();
+require __DIR__.'/includes/header.php'; ?>
+<section class="page-hero"><div class="container"><div class="eyebrow">Développement local</div><h1>Projets et réalisations</h1><p class="mb-0">Découvrez les actions, investissements et initiatives de la commune.</p></div></section>
+<section class="section"><div class="container"><div class="row g-4"><?php foreach($items as $item): ?><div class="col-md-6 col-lg-4"><div class="content-card"><?php if($item['image']): ?><img class="news-image" src="<?= e(url('uploads/'.$item['image'])) ?>" alt=""><?php endif; ?><span class="badge text-bg-light mb-2"><?= e($item['category'] ?: 'Projet') ?></span><h5><?= e($item['title']) ?></h5><p class="text-secondary"><?= e(excerpt($item['summary'] ?: $item['body'])) ?></p><a class="text-link" href="<?= e(url('article.php?id='.(int)$item['id'])) ?>">Détails du projet</a></div></div><?php endforeach; ?><?php if(!$items): ?><div class="col-12"><div class="empty-state">Les projets seront ajoutés par l’équipe municipale.</div></div><?php endif; ?></div></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>
